@@ -6,6 +6,9 @@ build-*/
 *.slnx
 *.vcxproj.user
 
+# External references
+_refs/
+
 # Build output
 *.obj
 *.ilk
