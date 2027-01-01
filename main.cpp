@@ -31,6 +31,7 @@ constexpr float PILL_SCALE_FACTOR = 1.5f;  // 1.5x - slightly smaller than 2x
 constexpr UINT TIMER_ID = 1;
 constexpr UINT TIMER_ELAPSE = 16;
 constexpr UINT HOTKEY_QUIT = 2;
+constexpr UINT STATS_INTERVAL_MS = 1000;  // Stats log interval
 
 // ── File Logger ────────────────────────────────────────────────────────────
 HANDLE g_logFile = INVALID_HANDLE_VALUE;
@@ -108,6 +109,17 @@ std::unique_ptr<island::GlassRenderer> g_renderer;
 HMONITOR g_monitor = nullptr;
 RECT g_windowRect{};
 
+// Frame timing stats
+ULONGLONG g_frameCount = 0;
+ULONGLONG g_totalFrameTimeUs = 0;
+ULONGLONG g_maxFrameTimeUs = 0;
+ULONGLONG g_totalAcquireTimeUs = 0;
+ULONGLONG g_maxAcquireTimeUs = 0;
+ULONGLONG g_totalPresentTimeUs = 0;
+ULONGLONG g_maxPresentTimeUs = 0;
+ULONGLONG g_lastStatsTime = 0;
+LARGE_INTEGER g_qpcFreq{};
+
 // ── Helpers ────────────────────────────────────────────────────────────────
 void UpdateScaledMetrics() {
     g_pillWidth = MulDiv(static_cast<int>(LOGICAL_PILL_WIDTH * PILL_SCALE_FACTOR), g_dpi, 96);
@@ -161,23 +173,74 @@ island::GlassParams BuildGlassParams() {
     return p;
 }
 
+inline ULONGLONG QpcUs() {
+    LARGE_INTEGER qpc;
+    QueryPerformanceCounter(&qpc);
+    return (ULONGLONG)((qpc.QuadPart * 1000000ULL) / g_qpcFreq.QuadPart);
+}
+
 void RenderFrame() {
-    // Acquire fresh backdrop frame every frame
+    ULONGLONG frameStart = QpcUs();
+
+    // Acquire backdrop frame
+    ULONGLONG acquireStart = QpcUs();
     if (g_capture) {
-        ID3D11Texture2D* frame = g_capture->Acquire();
-        if (frame) {
+        bool isNewFrame = false;
+        ID3D11Texture2D* frame = g_capture->Acquire(&isNewFrame);
+        if (frame && isNewFrame) {
             int x = g_windowRect.left;
             int y = g_windowRect.top;
             float sdrWhiteScale = g_capture->SdrWhiteScale();
             g_renderer->UpdateBackdrop(frame, x, y, sdrWhiteScale);
         }
     }
+    ULONGLONG acquireEnd = QpcUs();
 
     // Present glass
+    ULONGLONG presentStart = QpcUs();
     if (g_renderer && g_renderer->Ready()) {
         island::GlassParams params = BuildGlassParams();
         g_renderer->Present(params);
         g_renderer->Poll(); // process readback
+    }
+    ULONGLONG presentEnd = QpcUs();
+
+    ULONGLONG frameEnd = QpcUs();
+
+    // Accumulate stats
+    g_frameCount++;
+    g_totalFrameTimeUs += (frameEnd - frameStart);
+    g_maxFrameTimeUs = std::max(g_maxFrameTimeUs, frameEnd - frameStart);
+    g_totalAcquireTimeUs += (acquireEnd - acquireStart);
+    g_maxAcquireTimeUs = std::max(g_maxAcquireTimeUs, acquireEnd - acquireStart);
+    g_totalPresentTimeUs += (presentEnd - presentStart);
+    g_maxPresentTimeUs = std::max(g_maxPresentTimeUs, presentEnd - presentStart);
+
+    // Log stats once per second
+    ULONGLONG now = GetTickCount64();
+    if (now - g_lastStatsTime >= STATS_INTERVAL_MS) {
+        if (g_frameCount > 0) {
+            double avgFrameMs = (g_totalFrameTimeUs / g_frameCount) / 1000.0;
+            double maxFrameMs = g_maxFrameTimeUs / 1000.0;
+            double avgAcquireMs = (g_totalAcquireTimeUs / g_frameCount) / 1000.0;
+            double maxAcquireMs = g_maxAcquireTimeUs / 1000.0;
+            double avgPresentMs = (g_totalPresentTimeUs / g_frameCount) / 1000.0;
+            double maxPresentMs = g_maxPresentTimeUs / 1000.0;
+
+            wchar_t buf[512];
+            swprintf_s(buf, L"[Stats] Frames: %llu | Frame: avg=%.2fms max=%.2fms | Acquire: avg=%.2fms max=%.2fms | Present: avg=%.2fms max=%.2fms",
+                       g_frameCount, avgFrameMs, maxFrameMs, avgAcquireMs, maxAcquireMs, avgPresentMs, maxPresentMs);
+            LogWrite(buf);
+        }
+        // Reset counters
+        g_frameCount = 0;
+        g_totalFrameTimeUs = 0;
+        g_maxFrameTimeUs = 0;
+        g_totalAcquireTimeUs = 0;
+        g_maxAcquireTimeUs = 0;
+        g_totalPresentTimeUs = 0;
+        g_maxPresentTimeUs = 0;
+        g_lastStatsTime = now;
     }
 }
 
@@ -249,6 +312,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         RegisterHotKey(hwnd, HOTKEY_QUIT, MOD_CONTROL | MOD_ALT, 'Q');
 
         g_initialized = true;
+        g_lastStatsTime = GetTickCount64();
         LogWrite(L"[Init] ALL OK");
         return 0;
     }
@@ -257,6 +321,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         return 0;
     case WM_TIMER:
         if (wParam == TIMER_ID && g_initialized) {
+            RenderFrame();
+        }
+        return 0;
+    case WM_APP + 1:  // Custom message to trigger frame
+        if (g_initialized) {
             RenderFrame();
         }
         return 0;
@@ -297,6 +366,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     LogOpen();
     LogWrite(L"===== DynamicIsland START (Stage 1: Liquid Glass) =====");
+
+    // High-resolution timer
+    QueryPerformanceFrequency(&g_qpcFreq);
 
     // Per-monitor DPI awareness v2
     HRESULT hr = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -362,12 +434,49 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
 
     GetWindowRect(g_hwnd, &g_windowRect);
 
-    SetTimer(g_hwnd, TIMER_ID, TIMER_ELAPSE, nullptr);
+    // Use waitable object from swap chain for VSync-paced rendering
+    HANDLE frameWaitable = g_renderer ? g_renderer->FrameWaitable() : nullptr;
 
+    // Disable timer - we'll use waitable object + MsgWaitForMultipleObjects
+    // SetTimer(g_hwnd, TIMER_ID, TIMER_ELAPSE, nullptr);
+
+    // Prime the first frame
+    if (g_renderer) {
+        RenderFrame();
+    }
+
+    // Message loop with frame pacing
     MSG msg;
-    while (GetMessage(&msg, nullptr, 0, 0)) {
-        TranslateMessage(&msg);
-        DispatchMessage(&msg);
+    HANDLE waitHandles[2] = {frameWaitable, nullptr};
+    if (!frameWaitable) {
+        // Fallback to timer if no waitable object
+        SetTimer(g_hwnd, TIMER_ID, TIMER_ELAPSE, nullptr);
+        while (GetMessage(&msg, nullptr, 0, 0)) {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+    } else {
+        // VSync-paced loop using waitable object with short timeout fallback
+        while (true) {
+            DWORD result = MsgWaitForMultipleObjects(1, waitHandles, FALSE, 16, QS_ALLINPUT);  // 16ms max wait
+            if (result == WAIT_OBJECT_0) {
+                // Frame waitable signaled - render next frame
+                RenderFrame();
+            } else if (result == WAIT_OBJECT_0 + 1) {
+                // Window message available
+                if (!GetMessage(&msg, nullptr, 0, 0)) {
+                    break; // WM_QUIT
+                }
+                TranslateMessage(&msg);
+                DispatchMessage(&msg);
+            } else if (result == WAIT_TIMEOUT) {
+                // Timeout - render frame anyway to keep things moving
+                RenderFrame();
+            } else {
+                // Error
+                break;
+            }
+        }
     }
 
     LogClose();

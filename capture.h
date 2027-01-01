@@ -37,7 +37,7 @@ public:
     DuplicationCapture(Tag, Gpu gpu, HMONITOR monitor) : gpu_(std::move(gpu)), monitor_(monitor) {}
     ~DuplicationCapture();
 
-    ID3D11Texture2D* Acquire();
+    ID3D11Texture2D* Acquire(bool* isNewFrame = nullptr);
     void Release();
     bool Lost() const { return state_ == State::Lost; }
     bool KeepsOwnWindowsOut() const { return true; }
@@ -61,6 +61,7 @@ private:
     bool baselineAdvancedColor_ = false;
     float sdrWhiteScale_ = 1.0f;
     ULONGLONG colorCheckedMs_ = 0;
+    winrt::com_ptr<ID3D11Texture2D> lastGoodFrame_; // cached frame for reuse
 };
 
 void SetCaptureExclusion(HWND hwnd, bool visible);

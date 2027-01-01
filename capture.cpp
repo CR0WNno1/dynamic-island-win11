@@ -202,7 +202,7 @@ void DuplicationCapture::OnFailure(HRESULT hr)
     state_ = reopen ? State::Reopen : State::Lost;
 }
 
-ID3D11Texture2D* DuplicationCapture::Acquire()
+ID3D11Texture2D* DuplicationCapture::Acquire(bool* isNewFrame)
 {
     Release();
     if (paused_ || Lost())
@@ -220,9 +220,15 @@ ID3D11Texture2D* DuplicationCapture::Acquire()
 
     DXGI_OUTDUPL_FRAME_INFO info{};
     winrt::com_ptr<IDXGIResource> resource;
-    HRESULT hr = dup_->AcquireNextFrame(0, &info, resource.put());
-    if (hr == DXGI_ERROR_WAIT_TIMEOUT)
+    HRESULT hr = dup_->AcquireNextFrame(16, &info, resource.put());  // 16ms timeout ~60fps
+    if (hr == DXGI_ERROR_WAIT_TIMEOUT) {
+        if (isNewFrame) *isNewFrame = false;
+        // Return cached frame if available, but mark as not new
+        if (lastGoodFrame_) {
+            return lastGoodFrame_.get();
+        }
         return nullptr;
+    }
     if (FAILED(hr)) {
         OnFailure(hr);
         return nullptr;
@@ -233,16 +239,21 @@ ID3D11Texture2D* DuplicationCapture::Acquire()
         texture_ = resource.try_as<ID3D11Texture2D>();
     if (!texture_) {
         Release();
+        if (isNewFrame) *isNewFrame = false;
         return nullptr;
     }
     const float previousScale = sdrWhiteScale_;
     if (!RefreshCaptureColorInfo(monitor_, baselineAdvancedColor_, sdrWhiteScale_, colorCheckedMs_)) {
         state_ = State::Lost;
         Release();
+        if (isNewFrame) *isNewFrame = false;
         return nullptr;
     }
     metadataBytes_ = state_ == State::Streaming && previousScale == sdrWhiteScale_ ? info.TotalMetadataBufferSize : 0;
     state_ = State::Streaming;
+    // Cache this frame for reuse on timeout
+    lastGoodFrame_ = texture_;
+    if (isNewFrame) *isNewFrame = true;
     return texture_.get();
 }
 
