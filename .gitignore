@@ -1,0 +1,35 @@
+# Build directories
+build-*/
+*.vcxproj
+*.vcxproj.filters
+*.sln
+*.slnx
+*.vcxproj.user
+
+# Build output
+*.obj
+*.ilk
+*.pdb
+*.exe
+*.tlog
+*.log
+*.idb
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.cmake
+
+# Shader compiled headers
+shaders/*.h
+
+# IDE
+.vs/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
