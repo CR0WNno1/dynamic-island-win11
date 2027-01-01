@@ -2,7 +2,7 @@
 
 A native Windows 11 Dynamic Island overlay — frameless, always-on-top pill with liquid glass refraction, live backdrop capture, and spring-physics expansion.
 
-![Stage 1](docs/stage1-preview.png)
+
 
 ## Status: Stage 1 Complete
 
