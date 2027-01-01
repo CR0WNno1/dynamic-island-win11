@@ -1,0 +1,10 @@
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\D255F7D07AB0C42E907FDA83570F5A82\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/K3vAg/Documents/AI Projects/dynamic_island" "-BC:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/DynamicIsland.slnx"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

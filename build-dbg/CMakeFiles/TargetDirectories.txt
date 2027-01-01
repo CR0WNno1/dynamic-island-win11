@@ -1,0 +1,4 @@
+C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/CMakeFiles/island_shaders.dir
+C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/CMakeFiles/DynamicIsland.dir
+C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/CMakeFiles/ALL_BUILD.dir
+C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/CMakeFiles/ZERO_CHECK.dir

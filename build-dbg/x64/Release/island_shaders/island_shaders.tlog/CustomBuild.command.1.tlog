@@ -1,0 +1,78 @@
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\BDFFF2E67BA039393F830583D16CE8F7\BACKDROP_EDGE_PS.H.RULE
+setlocal
+"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /O3 /WX /T ps_5_0 /E PS /Vn g_BackdropEdgePS /Fh "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/shaders/backdrop_edge_ps.h" "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/shaders/backdrop_edge.hlsl"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\BDFFF2E67BA039393F830583D16CE8F7\BACKDROP_HDR_PS.H.RULE
+setlocal
+"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /O3 /WX /T ps_5_0 /E PS /Vn g_BackdropHdrPS /Fh "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/shaders/backdrop_hdr_ps.h" "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/shaders/backdrop_hdr.hlsl"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\BDFFF2E67BA039393F830583D16CE8F7\COMPARE_CS.H.RULE
+setlocal
+"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /O3 /WX /T cs_5_0 /E CS /Vn g_CompareCS /Fh "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/shaders/compare_cs.h" "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/shaders/compare.hlsl"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\BDFFF2E67BA039393F830583D16CE8F7\GLASS_BASIC_PS.H.RULE
+setlocal
+"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /O3 /WX /T ps_5_0 /E PSBasic /Vn g_GlassBasicPS /Fh "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/shaders/glass_basic_ps.h" "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/shaders/glass.hlsl"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\BDFFF2E67BA039393F830583D16CE8F7\GLASS_PS.H.RULE
+setlocal
+"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /O3 /WX /T ps_5_0 /E PS /Vn g_GlassPS /Fh "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/shaders/glass_ps.h" "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/shaders/glass.hlsl"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\BDFFF2E67BA039393F830583D16CE8F7\GLASS_VS.H.RULE
+setlocal
+"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe" /nologo /O3 /WX /T vs_5_0 /E VS /Vn g_GlassVS /Fh "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/shaders/glass_vs.h" "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/shaders/glass.hlsl"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\BUILD-DBG\CMAKEFILES\D255F7D07AB0C42E907FDA83570F5A82\ISLAND_SHADERS.RULE
+setlocal
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\K3VAG\DOCUMENTS\AI PROJECTS\DYNAMIC_ISLAND\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/K3vAg/Documents/AI Projects/dynamic_island" "-BC:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg" --check-stamp-file "C:/Users/K3vAg/Documents/AI Projects/dynamic_island/build-dbg/CMakeFiles/generate.stamp"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\bdfff2e67ba039393f830583d16ce8f7\backdrop_edge_ps.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\bdfff2e67ba039393f830583d16ce8f7\backdrop_hdr_ps.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\bdfff2e67ba039393f830583d16ce8f7\compare_cs.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\bdfff2e67ba039393f830583d16ce8f7\glass_basic_ps.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\bdfff2e67ba039393f830583d16ce8f7\glass_ps.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\bdfff2e67ba039393f830583d16ce8f7\glass_vs.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\d255f7d07ab0c42e907fda83570f5a82\island_shaders.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\K3vAg\Documents\AI Projects\dynamic_island\build-dbg\CMakeFiles\island_shaders" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{F9A1E86A-139A-382C-A60E-3F31922F9878}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
